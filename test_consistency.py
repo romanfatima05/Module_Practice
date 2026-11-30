@@ -1354,3 +1354,93 @@ def test_pattern_properties1():
     for error in errors:
         print("failed",error.message)
     assert len(errors)==1
+
+#........................test additional properties
+def test_additional_property():
+    user={
+        "user_name":"Ali",
+        #"user_age":23,
+        #"city":"Hasilpur"
+        "email":"12@gmail.com"
+    }
+    schema={
+        "type":"object",
+        "patternProperties":{
+            "^user_":{
+                "type":"string"
+            }
+        },
+        "additionalProperties":False
+    }
+    validator=Draft7Validator(schema)
+    errors=list(validator.iter_errors(user))
+    for error in errors:
+        print("failed",error.message)
+        print("valueerror",error.validator)
+    assert len(errors)==1
+
+#.......................
+def test_additional_property1():
+    user={
+        "user_name":"Ali",
+        #"user_age":23,
+        "city":"Hasilpur",
+        "email":"12@gmail.com"
+    }
+    schema={
+        "type":"object",
+        "patternProperties":{
+            "^user_":{
+                "type":"string"
+            }
+        },
+        "properties":{
+            "email":{
+            "type":"string"
+            }
+        },
+        "additionalProperties":False
+    }
+    validator=Draft7Validator(schema)
+    errors=list(validator.iter_errors(user))
+    for error in errors:
+        print("failed",error.message)
+        print("valueerror",error.validator)
+    assert len(errors)==1
+
+#.................................contain
+def test_contain():
+    user=[23,78,56]
+    schema={
+        "type":"array",
+        
+        "contains":{
+            "type":"string"
+        }
+    }
+    validator=Draft7Validator(schema)
+    errors=list(validator.iter_errors(user))
+    for error in errors:
+        print("failed",error.message)
+    assert len(errors)==1
+
+#.................................minContains
+from jsonschema import Draft201909Validator
+def test_min_contain():
+    user=[12,"Ali",56,78,"asad"]
+    schema={
+        "type":"array",
+        "contains":{
+            "type":"string"
+        },
+        "minContains":2
+    }
+    validator=Draft201909Validator(schema)
+    errors=list(validator.iter_errors(user))
+    for error in errors:
+        print("failed",error.message)
+    assert len(errors)==0
+
+
+
+    
