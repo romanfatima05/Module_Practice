@@ -1439,6 +1439,58 @@ def test_min_contain():
     errors=list(validator.iter_errors(user))
     for error in errors:
         print("failed",error.message)
+    assert len(errors)==1
+#.................................minContains
+from jsonschema import Draft201909Validator
+def test_min_contains():
+    user=[12,"Ali",56,78,23,"asa","wed"]
+    schema={
+        "type":"array",
+        "contains":{
+            "type":"string"
+        },
+        "minContains":2
+    }
+    validator=Draft201909Validator(schema)
+    errors=list(validator.iter_errors(user))
+    for error in errors:
+        print("failed",error.message)
+    assert len(errors)==0
+
+#.....................................maxcontain
+def test_max_contain():
+    user=[23,78,"ali"]
+    schema={
+        "type":"array",
+        "contains":{
+            "type":"string"
+        },
+        "maxContains":2
+    }
+        
+    validator=Draft201909Validator(schema)
+    errors=list(validator.iter_errors(user))
+    for error in errors:
+        print("failed",error.message)
+    assert len(errors)==0
+
+#..........................minmax
+
+def test_both_contain():
+    user=[23,78,"ali","asad","asa"]
+    schema={
+        "type":"array",
+        "contains":{
+            "type":"string"
+        },
+        "minContains":2,
+        "maxContains":3
+    }
+        
+    validator=Draft201909Validator(schema)
+    errors=list(validator.iter_errors(user))
+    for error in errors:
+        print("failed",error.message)
     assert len(errors)==0
 
 
