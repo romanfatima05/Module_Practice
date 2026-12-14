@@ -1494,5 +1494,99 @@ def test_both_contain():
     assert len(errors)==0
 
 
+#..........................unevaluated properties
+def test_unevaluated():
+    user={
+      "name":"Ali",
+      "age":56,
+      #"city":"hsp"
+}
+    schema={
+        "allOf":[
+            {
+            "properties":{
+                "name":{
+                    "type":"string"
+                }
+            }
+        },
+          {
+              "properties":{
+                  "age":{
+                      "type":"integer"
+                  }
+              }
+          }   
+        
+        ],
+        "unevaluatedProperties": False
+    }
+    validator=Draft201909Validator(schema)
+    errors=list(validator.iter_errors(user))
+    for error in errors:
+        print("failed ",error.message)
+    assert len(errors)==0
+   
+
+#....................................functional dependency
+def test_depedency(): 
+    user={
+        "name":"Ali",
+        "email":"123@gmail.com",
+       # "phone":"None"
+   }
+    schema={
+        "type":"object",
+        "properties":{
+            "name":{
+                "type":"string"
+            },
+            "email":{
+                "type":"string"
+            },
+            "phone": {"type": "string"}
+        },
+        "dependentSchemas":{
+            "email":{
+                "required":["phone"]
+            }
+        }
+    }
+    validator=Draft201909Validator(schema)
+    errors=list(validator.iter_errors(user))
+    for error in errors:
+        print("fsailed",error.message)
+    assert len(errors)==1
+
+
+def test_dependency(): 
+    user={
+        "name":"Ali",
+        "email":"123@gmail.com",
+        "phone":"None"
+   }
+    schema={
+        "type":"object",
+        "properties":{
+            "name":{
+                "type":"string"
+            },
+            "email":{
+                "type":"string"
+            },
+            "phone": {"type": "string"}
+        },
+        "dependentSchemas":{
+            "email":{
+                "required":["phone"]
+            }
+        }
+    }
+    validator=Draft201909Validator(schema)
+    errors=list(validator.iter_errors(user))
+    for error in errors:
+        print("fsailed",error.message)
+    assert len(errors)==0
+
 
     

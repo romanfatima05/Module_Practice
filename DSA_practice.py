@@ -8,7 +8,7 @@ def fib_1(n):
 for i in range(13):
    print(fib_1(i))
 
-
+#................................................................
 
 
 def fac(n):
@@ -17,7 +17,7 @@ def fac(n):
    return n*fac(n-1)
 for i in range(6):
    print(fac(i))
-
+#...................................................................
 
 word="madam"
 rev=""
@@ -28,6 +28,7 @@ if word == rev:
     print("Palindrome")
 else:
     print("Not Palindrome")
+#.......................................................................
 
 arr = [90, 200, 30, 80, 50, 40, 390]
 target = 40
@@ -52,6 +53,7 @@ while low <= high:
     else:
         high = mid - 1
 print(found)
+#.............................................
 def hanoi(n,source,auxillary,destination):
    if n==1:
       print(source,"->",destination)
