@@ -1588,5 +1588,156 @@ def test_dependency():
         print("fsailed",error.message)
     assert len(errors)==0
 
+#............................ref test
 
-    
+def test_ref():
+
+    users = {
+        "user1": {
+            "name": "Ali",
+            "age": 22
+        },
+        "user2": {
+            "name": "Sara",
+            "age": 25
+        }
+    }
+
+    schema = {
+        "$defs": {
+            "user": {
+                "type": "object",
+                "properties": {
+                    "name": {"type": "string"},
+                    "age": {"type": "integer"}
+                },
+                "required": ["name", "age"]
+            }
+        },
+
+        "type": "object",
+        "properties": {
+            "user1": {"$ref": "#/$defs/user"},
+            "user2": {"$ref": "#/$defs/user"}
+        },
+        "required": ["user1", "user2"]
+    }
+
+    validator = Draft201909Validator(schema)
+    errors = list(validator.iter_errors(users))
+
+    for error in errors:
+        print("Failed:", error.message)
+
+    assert len(errors) == 0
+
+
+def test_ref1():
+
+    users = {
+        "user1": {
+            "name": "Ali",
+            "age": "22"
+        },
+        "user2": {
+            "name": "Sara",
+            "age": 25
+        }
+    }
+
+    schema = {
+        "$defs": {
+            "user": {
+                "type": "object",
+                "properties": {
+                    "name": {"type": "string"},
+                    "age": {"type": "integer"}
+                },
+                "required": ["name", "age"]
+            }
+        },
+
+        "type": "object",
+        "properties": {
+            "user1": {"$ref": "#/$defs/user"},
+            "user2": {"$ref": "#/$defs/user"}
+        },
+        "required": ["user1", "user2"]
+    }
+
+    validator = Draft201909Validator(schema)
+    errors = list(validator.iter_errors(users))
+
+    for error in errors:
+        print("Failed:", error.message)
+
+    assert len(errors) == 1
+
+
+#........................................arr ref
+def test_ref_array():
+
+    users = [
+        {"name": "Ali", "age": 22},
+        {"name": "Sara", "age": 25},
+        {"name": "Ahmed", "age": "30"}
+    ]
+
+    schema = {
+        "$defs": {
+            "user": {
+                "type": "object",
+                "properties": {
+                    "name": {"type": "string"},
+                    "age": {"type": "integer"}
+                },
+                "required": ["name", "age"]
+            }
+        },
+
+        "type": "array",
+        "items": {
+            "$ref": "#/$defs/user"
+        }
+    }
+
+    validator = Draft201909Validator(schema)
+    errors = list(validator.iter_errors(users))
+
+    for error in errors:
+        print("Failed:", error.message)
+
+    assert len(errors) == 1
+
+#....................................ref with email formate
+def test_format_ref():
+    user=[
+        {"name":"Ali","email":"ali123@gmail.com"},
+        {"name":"Fatima","email":"qwe123gmail.com"}
+    ]
+    schema={
+        "$defs":{
+            "user":{
+                "type":"object",
+                "properties":{
+                      "name":{
+                          "type":"string"
+                      },
+                      "email":{
+                          "type":"string",
+                          "format":"email"
+                      }
+                },
+                "required":["name","email"]
+            }
+        },
+        "type":"array",
+        "items":{
+            "$ref":"#/$defs/user"
+        }
+    }
+    validator=Draft201909Validator(schema,format_checker=Draft201909Validator.FORMAT_CHECKER)
+    errors=list(validator.iter_errors(user))
+    for error in errors:
+        print("failed",error.message)
+    assert len(errors)==1
