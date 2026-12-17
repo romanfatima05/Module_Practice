@@ -1741,3 +1741,73 @@ def test_format_ref():
     for error in errors:
         print("failed",error.message)
     assert len(errors)==1
+
+#.........................................default, examples, and title
+def test_schema_metadata():
+
+    user = {
+        "name": "Ali"
+    }
+
+    schema = {
+        "title": "User Information",
+        "type": "object",
+        "properties": {
+            "name": {
+                "type": "string",
+                "default": "Unknown",
+                "examples": ["Ali", "Sara"]
+            },
+            "age": {
+                "type": "integer",
+                "default": 18
+            }
+        },
+        "required":["name","age"]
+    }
+
+    validator = Draft201909Validator(schema)
+    errors = list(validator.iter_errors(user))
+
+    print("Schema title:", schema["title"])
+    print("Errors:", len(errors))
+
+    assert len(errors) == 1
+
+#..................readonly
+def test_read_write_only():
+
+    response_data = {
+        "id": 101,
+        "name": "Ali",
+        "password":"346789"
+    }
+
+    schema = {
+        "type": "object",
+        "properties": {
+            "id": {
+                "type": "integer",
+                "readOnly": True
+            },
+            "name": {
+                "type": "string"
+            },
+            "password": {
+                "type": "string",
+                "writeOnly": True
+            }
+        },
+        "required": ["id", "name"]
+    }
+
+    validator = Draft201909Validator(schema)
+    errors = list(validator.iter_errors(response_data))
+    assert "id" in response_data
+    assert "name" in response_data
+    assert "password" in response_data
+
+    for error in errors:
+        print("Failed:", error.message)
+
+    assert len(errors) == 0
